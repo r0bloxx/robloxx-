@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>r0bloxx</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1218;
+      color: #eef2f7;
+      margin: 0;
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #181d27;
+      border: 1px solid #2c3547;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .panel {
+      background: #181d27;
+      border: 1px solid #2c3547;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    input, button {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #2c3547;
+      font-size: 14px;
+    }
+    input {
+      background: #0f1218;
+      color: #eef2f7;
+      width: 140px;
+    }
+    button {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+    pre {
+      background: #0f1218;
+      border: 1px solid #2c3547;
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bar">
+      <strong>r0bloxx</strong>
+      <span id="status">Checking...</span>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-top:0;">Launch Tester</h2>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input id="placeId" type="text" value="1818" placeholder="Place ID" />
+        <button onclick="testLauncher()">Test PlaceLauncher</button>
+        <button onclick="testJoin()">Test Join</button>
+        <button onclick="checkStatus()">Refresh Status</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-top:0;">Output</h3>
+      <pre id="out">Ready.</pre>
+    </div>
+  </div>
+
+  <script>
+    const out = document.getElementById("out");
+    const statusEl = document.getElementById("status");
+    const placeInput = document.getElementById("placeId");
+
+    function show(data) {
+      out.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+    }
+
+    async function checkStatus() {
+      try {
+        const r = await fetch("/api/status");
+        const d = await r.json();
+        statusEl.textContent = `${d.targetServerIp}:${d.gamePort}`;
+        show(d);
+      } catch (e) {
+        statusEl.textContent = "Offline";
+        show(String(e));
+      }
+    }
+
+    async function testLauncher() {
+      const id = encodeURIComponent(placeInput.value.trim() || "1818");
+      const r = await fetch(`/Game/PlaceLauncher.ashx?placeId=${id}`);
+      show(await r.json());
+    }
+
+    async function testJoin() {
+      const id = encodeURIComponent(placeInput.value.trim() || "1818");
+      const r = await fetch(`/Game/Join.ashx?placeId=${id}`);
+      show(await r.json());
+    }
+
+    checkStatus();
+  </script>
+</body>
+</html>

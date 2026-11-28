@@ -1,0 +1,12 @@
+{
+  "name": "r0bloxx",
+  "version": "1.0.0",
+  "description": "a r0bloxx revival",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
